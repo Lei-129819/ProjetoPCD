@@ -1,14 +1,14 @@
 package iscot.server;
 
+import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
 
 import iscot.enums.Areas;
+import iscot.enums.TopicCategory;
 import iscot.enums.Type;
-import iscot.events.Event;
-import iscot.events.RegistrationEvent;
-import iscot.events.RegistrationResponse;
+import iscot.events.*;
 
 public class ClientHandle implements Runnable {
     private Socket socket;
@@ -16,10 +16,12 @@ public class ClientHandle implements Runnable {
     private Areas area;
     private String deviceId;
     private Type type;
+    private Topics topics;
 
-    public ClientHandle(Socket socket, DeviceIdGenerator idGenerator) {
+    public ClientHandle(Socket socket, DeviceIdGenerator idGenerator, Topics topics) {
         this.socket = socket;
         this.idGenerator = idGenerator;
+        this.topics = topics;
     }
 
 @Override
@@ -52,21 +54,87 @@ public void run() {
             return;
         }
 
-        // 2. Ciclo contínuo de escuta de mensagens/eventos vindos deste cliente específico
-        while (true) {
-            Object receivedObject = in.readObject();
+        switch (type){
+            case SENSOR: handleSensor(in);
+            break;
+            case DECIDER: handleDecider(in,out);
+            break;
+            case ACTUATOR: handleActuator (in,out);
+            break;
+            default: break;
+        }
+    } catch (Exception e) {
+        System.out.println("[Servidor] Ligação encerrada com o dispositivo: " + (deviceId != null ? deviceId : socket.getRemoteSocketAddress()));
+        }
+    }
 
-            if (receivedObject instanceof Event) {
-                Event event = (Event) receivedObject;
-                System.out.println("[Mensagem Recebida de " + deviceId + "]: " + event);
+    private void handleSensor(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        EventQueue topic = topics.get(TopicCategory.SENSOR, area);
+        while (true){
+            Object received = in.readObject();
 
-                // TODO: Aqui entrará a lógica de encaminhamento (Fase 6):
-                // Repassar leituras de sensores para os decisores, ou ordens para os atuadores.
+            if (received instanceof SensorEvent){
+                SensorEvent event = (SensorEvent) received;
+                topic.put(event);
+
+                System.out.println("[Publicado em SENSOR" + area +"] " + event);
+            }else{
+                System.err.println("[Rejeitado]" + deviceId + "enviou um evento inválido" + received);
             }
         }
 
-    } catch (Exception e) {
-        System.out.println("[Servidor] Ligação encerrada com o dispositivo: " + (deviceId != null ? deviceId : socket.getRemoteSocketAddress()));
+    }
+
+    private void handleDecider(ObjectInputStream in, ObjectOutputStream out) throws IOException, ClassNotFoundException, InterruptedException{
+        EventQueue topicGet = topics.get(TopicCategory.SENSOR,area);
+        EventQueue topicPublish = topics.get(TopicCategory.HIGHLEVEL, area);
+
+        while (true){
+            Event reading = topicGet.take();
+
+            out.writeObject(reading);
+            out.flush();
+
+            boolean done= false;
+            while (!done){
+                Object reply = in.readObject();
+
+                if( reply instanceof HighLevelOrderEvent){
+                    HighLevelOrderEvent order = (HighLevelOrderEvent) reply;
+                    topicPublish.put(order);
+                    System.out.println("[Publicado em HighLevel " + area + "] " + order);
+                }else if( reply instanceof ConsumptionAck){
+                    done=true;
+                }
+                else {
+                    System.err.println("Rejeitado" + deviceId + " decisor enviou um objeto inválido" + reply);
+                }
+            }
+        }
+    }
+
+    private void handleActuator(ObjectInputStream in, ObjectOutputStream out) throws IOException, ClassNotFoundException, InterruptedException {
+        EventQueue topicsGet = topics.get(TopicCategory.HIGHLEVEL, area);
+
+        while (true){
+            Event order = topicsGet.take();
+
+            out.writeObject(order);
+            out.flush();
+
+            boolean ack= false;
+
+            while (!ack){
+                Object reply = in.readObject();
+
+                if( reply instanceof ConsumptionAck){
+                    ack=true;
+                }else{
+                    System.err.println("Rejeitado" + deviceId + "Atuador enviou um objeto inválido" + reply);
+                }
+            }
+
+
         }
     }
 }
