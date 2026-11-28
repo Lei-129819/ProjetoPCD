@@ -133,8 +133,6 @@ public void run() {
                     System.err.println("Rejeitado" + deviceId + "Atuador enviou um objeto inválido" + reply);
                 }
             }
-
-
         }
     }
 }
