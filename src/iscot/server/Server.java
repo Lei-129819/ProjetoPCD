@@ -12,12 +12,13 @@ public class Server {
             System.out.println("Servidor ISCOT iniciado na porta" + serverSocket + "a espera de ligações");
 
             DeviceIdGenerator idGenerator= new DeviceIdGenerator();
+            Topics topics= new Topics();
 
             while (true){
                 Socket clientSocket = serverSocket.accept();
                 System.out.println("[Servidor] Novo dispositivo ligado a partir de: " + clientSocket.getRemoteSocketAddress());
 
-                ClientHandle clientHandle = new ClientHandle(clientSocket, idGenerator);
+                ClientHandle clientHandle = new ClientHandle(clientSocket, idGenerator, topics);
                 new Thread(clientHandle).start();
             }
         } catch (IOException e){
