@@ -1,5 +1,5 @@
 package iscot.events;
-import iscot.client.HumiditySensor;
+
 import iscot.enums.Areas;
 public class HumiditySensorEvent extends SensorEvent{
 
@@ -9,6 +9,6 @@ public class HumiditySensorEvent extends SensorEvent{
 
     @Override
     public String toString(){
-        return "[HumiditySensorEvent" + super.toString() +"%";
+        return "[HumiditySensorEvent]" + super.toString() +"%";
     }
 }
