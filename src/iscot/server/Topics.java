@@ -5,16 +5,18 @@ import iscot.enums.TopicCategory;
 
 public class Topics {
 
-    private final EventQueue[][] queues = new EventQueue[TopicCategory.values().length][Areas.values().length];
+    private final Topic[][] topics = new Topic[TopicCategory.values().length][Areas.values().length];
 
     public Topics(){
         for(TopicCategory c : TopicCategory.values()){
             for (Areas a: Areas.values()){
-                queues [c.ordinal()][a.ordinal()] = new EventQueue();
+                Topic t =new Topic();
+                topics[c.ordinal()][a.ordinal()] = t;
+                new Thread(t::runAdvancer).start();
             }
         }
     }
-    public EventQueue get(TopicCategory category, Areas area) {
-        return queues[category.ordinal()][area.ordinal()];
+    public Topic get(TopicCategory category, Areas area) {
+        return topics[category.ordinal()][area.ordinal()];
     }
 }
