@@ -1,82 +1,70 @@
 package iscot.client;
 
 import java.awt.BorderLayout;
-import java.awt.GridLayout;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.net.Socket;
-import java.net.UnknownHostException;
 
-import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import iscot.client.gui.LightIcon;
 import iscot.enums.Areas;
 import iscot.enums.Type;
-
 import iscot.events.AreaLightingOrderEvent;
-import iscot.events.RegistrationEvent;
+import iscot.events.ConsumptionAck;
 
 public class Light {
 
     /**
+     * Atuador de iluminação. Liga-se ao servidor, regista-se como ACTUATOR
+     * e acende/apaga a lâmpada conforme as ordens AreaLightingOrderEvent que recebe.
      *
-     * @param server address and port
-     * @param roomName: string
-     * @throws IOException
-     * @throws UnknownHostException
-     * @throws NumberFormatException
-     * @throws InterruptedException
-     * @throws ClassNotFoundException
+     * @param args IP do servidor, porto e área (ex.: localhost 8080 Kitchen)
      */
-    public static void main(String[] args) throws NumberFormatException, UnknownHostException, IOException, InterruptedException, ClassNotFoundException {
-        if(args.length!=3) {
+    public static void main(String[] args) {
+        if (args.length != 3) {
             System.err.println("Invalid arguments!");
+            return;
         }
-        else {
-            // TODO connect to server
 
-            // TODO register with the server
-            Areas area=Areas.valueOf(args[2]);
-            String deviceId = "AtuadorLuz" + area.name();
+        String host = args[0];
+        int port = Integer.parseInt(args[1]);
+        Areas area = Areas.valueOf(args[2]);
 
-            RegistrationEvent regEvent = new RegistrationEvent(area,Type.ACTUATOR);
-            System.out.println("A simular envio de registos" + regEvent);
+        try {
+            ServerConnection conn = new ServerConnection(host, port, area, Type.ACTUATOR);
+            String deviceId = conn.getDeviceId();
+            System.out.println("[Light] Registado com id " + deviceId);
 
-            JFrame janela = new JFrame("Lâmpada em "+area);
+            JFrame janela = new JFrame("Lâmpada em " + area + " (" + deviceId + ")");
             janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-
-
             // Criar os componentes gráficos
-            JPanel painel=new JPanel();
+            JPanel painel = new JPanel();
             painel.setLayout(new BorderLayout());
-            LightIcon lâmpada = new LightIcon();
-            painel.add(lâmpada,BorderLayout.CENTER);
+            LightIcon lampada = new LightIcon();
+            painel.add(lampada, BorderLayout.CENTER);
             janela.setContentPane(painel);
             janela.setLocation(600, 400);
             janela.setMinimumSize(janela.getSize());
             janela.pack();
             janela.setVisible(true);
 
+            // Ciclo de receção: o servidor envia um evento e espera pelo ack antes do próximo
+            while (true) {
+                Object recebido = conn.receive();
 
-            // TODO: receive and handle messages from server
+                if (recebido instanceof AreaLightingOrderEvent) {
+                    AreaLightingOrderEvent ordem = (AreaLightingOrderEvent) recebido;
+                    lampada.setAtivo(ordem.isTurnOn());
+                    System.out.println("[Light " + deviceId + "] Lâmpada " + (ordem.isTurnOn() ? "ligada" : "desligada"));
+                }
+                // Outros tipos de ordem não são para este atuador: ignora, mas confirma na mesma
 
-            // TODO: for first phase: create an appropriate event hardcoded locally and change the GUI accordingly
-            Thread.sleep(3000);
+                conn.send(new ConsumptionAck());
+            }
 
-            AreaLightingOrderEvent simularEvento = new AreaLightingOrderEvent(area, deviceId, true);
-            System.out.println("Receção de evento");
-
-            lâmpada.setAtivo(simularEvento.isTurnOn());
-
-            Thread.sleep(3000);
-            AreaLightingOrderEvent simularEvento2 = new AreaLightingOrderEvent(area, deviceId, false);
-            System.out.println("A desligar");
-            lâmpada.setAtivo(simularEvento2.isTurnOn());
-
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("[Light] Ligação ao servidor terminada: " + e.getMessage());
         }
     }
 }
