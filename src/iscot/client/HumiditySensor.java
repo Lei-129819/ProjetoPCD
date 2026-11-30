@@ -2,21 +2,12 @@ package iscot.client;
 
 import java.awt.BorderLayout;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.net.Socket;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-import iscot.client.gui.LightIcon;
 import iscot.client.gui.SensorControl;
 import iscot.enums.Areas;
 import iscot.enums.Type;
-
-
-import iscot.events.RegistrationEvent;
 import iscot.events.HumiditySensorEvent;
-import iscot.events.RegistrationResponse;
-
 public class HumiditySensor {
 
 	/**
@@ -36,24 +27,8 @@ public class HumiditySensor {
 			int port = Integer.parseInt(args[1]);
 			Areas area = Areas.valueOf(args[2]);
 			try {
-				Socket socket = new Socket(host, port);
-				ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
-				ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
-
-				System.out.println("[Sensor] Ligado com sucesso ao servidor em " + host + ":" + port);
-
-				RegistrationEvent regEvent = new RegistrationEvent(area, Type.SENSOR);
-				out.writeObject(regEvent);
-				out.flush();
-
-				RegistrationResponse resp = (RegistrationResponse) in.readObject();
-				if(!resp.isAccepted()){
-					System.err.println("[Sensor] Registo recusado pelo Servidor");
-					socket.close();
-					return;
-				}
-
-				final String deviceId = resp.getDeviceId();
+				ServerConnection c = new ServerConnection(host, port, area, Type.SENSOR);
+				final String deviceId = c.getDeviceId();
 				System.out.println("[Sensor] Registado com id:" + deviceId);
 
 				JFrame janela = new JFrame("Humidade em " + area + " (" + deviceId + ")");
@@ -66,12 +41,9 @@ public class HumiditySensor {
 				SensorControl sensorControl = new SensorControl("☀", "Humidade - " + area, "%",
 						0, 100, 1, 50,
 						valor -> {
-
 						try{
 							HumiditySensorEvent event = new HumiditySensorEvent(area,deviceId, valor);
-
-							out.writeObject(event);
-							out.flush();
+							c.send(event);
 							System.out.println("Evento enviado" + event );
 						} catch (IOException e) {
 							System.err.println("[Erro] Falha ao enviar evento pelo socket: " + e.getMessage());
