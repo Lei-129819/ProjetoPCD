@@ -3,7 +3,7 @@ import iscot.enums.Areas;
 
 public class AreaLightingOrderEvent extends HighLevelOrderEvent {
 
-    public boolean turnOn;
+    private boolean turnOn;
 
     public AreaLightingOrderEvent(Areas area, String deviceId, boolean turnOn) {
         super(area, deviceId);
@@ -16,7 +16,7 @@ public class AreaLightingOrderEvent extends HighLevelOrderEvent {
 
     @Override
     public String toString(){
-        return "[AreaLightingOrderEvent]" + super.toString() + "|Acender" + turnOn;
+        return "[AreaLightingOrderEvent]" + super.toString() + "Ligar: " + turnOn;
     }
 
 }
