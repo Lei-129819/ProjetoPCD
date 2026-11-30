@@ -5,9 +5,6 @@ import iscot.enums.Type;
 import iscot.events.*;
 
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.net.Socket;
 import java.util.List;
 
 
@@ -37,37 +34,37 @@ public abstract class Decider {
         area = Areas.valueOf(args[2]);
         String nome = getClass().getSimpleName();
 
+        ServerConnection c= null;
 
-        try (Socket socket = new Socket(host, port)) {
-            ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
-            ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
-            out.writeObject(new RegistrationEvent(area, Type.DECIDER));
-            out.flush();
-            RegistrationResponse resp = (RegistrationResponse) in.readObject();
-            if (!resp.isAccepted()) {
-                System.err.println("[" + nome + "] Registo recusado pelo servidor.");
-                return;
-            }
-            deviceId = resp.getDeviceId();
+        try {
+            c= new ServerConnection(host, port, area, Type.DECIDER);
+            deviceId =c.getDeviceId();
             System.out.println("[" + nome + "] Registado com ID " + deviceId);
 
             while (true) {
-                Object received = in.readObject();
+                Object received = c.receive();
 
                 if (received instanceof SensorEvent) {
 
                     List<HighLevelOrderEvent> orders = decide((SensorEvent) received);
                     for (HighLevelOrderEvent order : orders) {
-                        out.writeObject(order);
+                        c.send(order);
                         System.out.println("[" + nome + "] Ordem enviada:" + order);
                     }
                 }
 
-                out.writeObject(new ConsumptionAck());
-                out.flush();
+                c.send(new ConsumptionAck());
             }
         } catch (IOException | ClassNotFoundException e) {
             System.err.println("[" + nome + "] Ligação terminada: " + e.getMessage());
+        }finally {
+            if(c != null){
+                try {
+                    c.close();
+                } catch (IOException ignored){
+
+                }
+            }
         }
     }
 }

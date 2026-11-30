@@ -1,6 +1,7 @@
 package iscot.client;
 
 import java.awt.BorderLayout;
+import java.io.IOException;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import iscot.client.gui.SensorControl;
@@ -8,7 +9,7 @@ import iscot.enums.Areas;
 import iscot.enums.Type;
 
 
-import iscot.events.RegistrationEvent;
+
 import iscot.events.TemperatureSensorEvent;
 
 public class TemperatureSensor {
@@ -25,42 +26,42 @@ public class TemperatureSensor {
     public static void main(String[] args) throws NumberFormatException, InterruptedException {
         if(args.length!=3) {
             System.err.println("Invalid arguments!");
-        }
-        else {
+        } else {
+            String host = args[0];
+            int port = Integer.parseInt(args[1]);
+            Areas area = Areas.valueOf(args[2]);
+            try {
+                ServerConnection c = new ServerConnection(host, port, area, Type.SENSOR);
+                final String deviceId = c.getDeviceId();
+                System.out.println("[Sensor] Registado com id:" + deviceId);
 
-            Areas area = Areas.valueOf(args [2]);
-            final String deviceId = "TemperatureSensor" + area.name();
+                JFrame janela = new JFrame("Temperatura em " + area);
+                janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-            // TODO connect to the server
+                // Criar os componentes gráficos
+                JPanel painel = new JPanel();
+                painel.setLayout(new BorderLayout());
+                SensorControl sensorControl = new SensorControl("☀", "Temperatura - " + area, "ºC",
+                        0, 100, 1, 50,
+                        valor -> {
 
-            // TODO register with the server
-
-            RegistrationEvent regEvent = new RegistrationEvent(area,Type.SENSOR);
-            System.out.println("A simular envio de registos:" +regEvent);
-
-
-            JFrame janela = new JFrame("Temperatura em "+area);
-            janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-
-
-            // Criar os componentes gráficos
-            JPanel painel=new JPanel();
-            painel.setLayout(new BorderLayout());
-            SensorControl sensorControl= new SensorControl( "☀", "Temperatura - "+area, "ºC",
-                    0, 100, 1, 50,
-                    valor -> {
-                        // TODO handle change in sensor
-
-                        TemperatureSensorEvent event= new TemperatureSensorEvent(area,deviceId, valor);
-
-                        System.out.println("A transmitir evento: " + event);
-                    });
-            painel.add(sensorControl,BorderLayout.CENTER);
-            janela.setContentPane(painel);
-            janela.setLocation(600, 400);
-            janela.setMinimumSize(janela.getSize());
-            janela.pack();
-            janela.setVisible(true);
+                            try {
+                                TemperatureSensorEvent event = new TemperatureSensorEvent(area, deviceId, valor);
+                                c.send(event);
+                                System.out.println("Evento enviado" + event);
+                            } catch (IOException e) {
+                                System.err.println("[Erro] Falha ao enviar evento pelo socket: " + e.getMessage());
+                            }
+                        });
+                painel.add(sensorControl, BorderLayout.CENTER);
+                janela.setContentPane(painel);
+                janela.setLocation(600, 400);
+                janela.setMinimumSize(janela.getSize());
+                janela.pack();
+                janela.setVisible(true);
+            }catch (IOException | ClassNotFoundException e){
+                System.err.println("[Erro crítico] Não foi possível ligar/registar ao servidor: " + e.getMessage());
+            }
 
         }
     }
