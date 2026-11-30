@@ -36,7 +36,7 @@ public class Light {
             System.out.println("[Light] Registado com id " + deviceId);
 
             JFrame janela = new JFrame("Lâmpada em " + area + " (" + deviceId + ")");
-            janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
             // Criar os componentes gráficos
             JPanel painel = new JPanel();
