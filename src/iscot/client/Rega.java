@@ -1,82 +1,71 @@
 package iscot.client;
 
 import java.awt.BorderLayout;
-import java.awt.GridLayout;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.net.Socket;
-import java.net.UnknownHostException;
 
-import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import iscot.client.gui.IrrigationIcon;
 import iscot.enums.Areas;
 import iscot.enums.Type;
-
 import iscot.events.AreaIrrigationOrderEvent;
-import iscot.events.RegistrationEvent;
+import iscot.events.ConsumptionAck;
+
 
 public class Rega {
 
     /**
+     * Atuador de rega. Liga-se ao servidor, regista-se como ACTUATOR
+     * e liga/desliga a rega conforme as ordens AreaIrrigationOrderEvent que recebe.
      *
-     * @param server address and port
-     * @param roomName: string
-     * @throws IOException
-     * @throws UnknownHostException
-     * @throws NumberFormatException
-     * @throws InterruptedException
-     * @throws ClassNotFoundException
+     * @param args IP do servidor, porto e área (ex.: localhost 8080 Garden)
      */
-    public static void main(String[] args) throws NumberFormatException, UnknownHostException, IOException, InterruptedException, ClassNotFoundException {
-        if(args.length!=3) {
+    public static void main(String[] args) {
+        if (args.length != 3) {
             System.err.println("Invalid arguments!");
+            return;
         }
-        else {
-            // TODO connect to server
 
-            // TODO register with the server
-            Areas area=Areas.valueOf(args[2]);
-            String deviceId = "Rega" + area.name();
+        String host = args[0];
+        int port = Integer.parseInt(args[1]);
+        Areas area = Areas.valueOf(args[2]);
 
-            RegistrationEvent regEvent = new RegistrationEvent(area,Type.ACTUATOR);
-            System.out.println("A simular envio de registos" + regEvent);
+        try {
+            ServerConnection conn = new ServerConnection(host, port, area, Type.ACTUATOR);
+            String deviceId = conn.getDeviceId();
+            System.out.println("[Rega] Registado com id " + deviceId);
 
-            JFrame janela = new JFrame("Rega em "+area);
+            JFrame janela = new JFrame("Rega em " + area + " (" + deviceId + ")");
             janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-
-
             // Criar os componentes gráficos
-            JPanel painel=new JPanel();
+            JPanel painel = new JPanel();
             painel.setLayout(new BorderLayout());
             IrrigationIcon rega = new IrrigationIcon();
-            painel.add(rega,BorderLayout.CENTER);
+            painel.add(rega, BorderLayout.CENTER);
             janela.setContentPane(painel);
             janela.setLocation(600, 400);
             janela.setMinimumSize(janela.getSize());
             janela.pack();
             janela.setVisible(true);
 
+            // Ciclo de receção: o servidor envia um evento e espera pelo ack antes do próximo
+            while (true) {
+                Object recebido = conn.receive();
 
-            // TODO: receive and handle messages from server
+                if (recebido instanceof AreaIrrigationOrderEvent) {
+                    AreaIrrigationOrderEvent ordem = (AreaIrrigationOrderEvent) recebido;
+                    rega.setAtivo(ordem.isTurnOn());
+                    System.out.println("[Rega " + deviceId + "] Rega " + (ordem.isTurnOn() ? "ligada" : "desligada"));
+                }
+                // Outros tipos de ordem não são para este atuador: ignora, mas confirma na mesma
 
-            // TODO: for first phase: create an appropriate event hardcoded locally and change the GUI accordingly
-            Thread.sleep(3000);
+                conn.send(new ConsumptionAck());
+            }
 
-            AreaIrrigationOrderEvent simularEvento = new AreaIrrigationOrderEvent(area, deviceId, true);
-            System.out.println("Receção de evento");
-
-            rega.setAtivo(simularEvento.isTurnOn());
-
-            Thread.sleep(3000);
-            AreaIrrigationOrderEvent simularEvento2 = new AreaIrrigationOrderEvent(area, deviceId, false);
-            System.out.println("A desligar");
-            rega.setAtivo(simularEvento2.isTurnOn());
-
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("[Rega] Ligação ao servidor terminada: " + e.getMessage());
         }
     }
 }
