@@ -39,7 +39,7 @@ public class ArCondicionado {
             System.out.println("[ArCondicionado] Registado com id " + deviceId);
 
             JFrame janela = new JFrame("AC em " + area + " (" + deviceId + ")");
-            janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
             // Criar os componentes gráficos
             JPanel painel = new JPanel();
