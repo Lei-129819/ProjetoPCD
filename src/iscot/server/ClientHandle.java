@@ -69,14 +69,13 @@ public void run() {
     }
 
     private void handleSensor(ObjectInputStream in) throws IOException, ClassNotFoundException {
-        EventQueue topic = topics.get(TopicCategory.SENSOR, area);
+        Topic topic = topics.get(TopicCategory.SENSOR, area);
         while (true){
             Object received = in.readObject();
 
             if (received instanceof SensorEvent){
                 SensorEvent event = (SensorEvent) received;
-                topic.put(event);
-
+                topic.publish(event);
                 System.out.println("[Publicado em SENSOR" + area +"] " + event);
             }else{
                 System.err.println("[Rejeitado]" + deviceId + "enviou um evento inválido" + received);
@@ -85,54 +84,66 @@ public void run() {
 
     }
 
-    private void handleDecider(ObjectInputStream in, ObjectOutputStream out) throws IOException, ClassNotFoundException, InterruptedException{
-        EventQueue topicGet = topics.get(TopicCategory.SENSOR,area);
-        EventQueue topicPublish = topics.get(TopicCategory.HIGHLEVEL, area);
+    private void handleDecider(ObjectInputStream in, ObjectOutputStream out) throws IOException, ClassNotFoundException, InterruptedException {
+        Topic topicGet = topics.get(TopicCategory.SENSOR, area);
+        Topic topicPublish = topics.get(TopicCategory.HIGHLEVEL, area);
 
-        while (true){
-            Event reading = topicGet.take();
+        long lastSeq = topicGet.subscribe();
+        try {
+            while (true) {
+                Delivery d = topicGet.next(lastSeq);
+                lastSeq = d.getSeq();
+                out.writeObject(d.getEvent());
+                out.flush();
 
-            out.writeObject(reading);
-            out.flush();
+                boolean done = false;
+                while (!done) {
+                    Object reply = in.readObject();
 
-            boolean done= false;
-            while (!done){
-                Object reply = in.readObject();
-
-                if( reply instanceof HighLevelOrderEvent){
-                    HighLevelOrderEvent order = (HighLevelOrderEvent) reply;
-                    topicPublish.put(order);
-                    System.out.println("[Publicado em HighLevel " + area + "] " + order);
-                }else if( reply instanceof ConsumptionAck){
-                    done=true;
-                }
-                else {
-                    System.err.println("Rejeitado" + deviceId + " decisor enviou um objeto inválido" + reply);
+                    if (reply instanceof HighLevelOrderEvent) {
+                        HighLevelOrderEvent order = (HighLevelOrderEvent) reply;
+                        topicPublish.publish(order);
+                        System.out.println("[Publicado em HighLevel " + area + "] " + order);
+                    } else if (reply instanceof ConsumptionAck) {
+                        d.getLatch().countdown();
+                        done = true;
+                    } else {
+                        System.err.println("Rejeitado" + deviceId + " decisor enviou um objeto inválido" + reply);
+                    }
                 }
             }
+        }finally{
+            topicGet.unsubscribe();
         }
     }
 
     private void handleActuator(ObjectInputStream in, ObjectOutputStream out) throws IOException, ClassNotFoundException, InterruptedException {
-        EventQueue topicsGet = topics.get(TopicCategory.HIGHLEVEL, area);
+        Topic topicsGet = topics.get(TopicCategory.HIGHLEVEL, area);
+        long lastSeq = topicsGet.subscribe();
 
-        while (true){
-            Event order = topicsGet.take();
+        try {
+            while (true) {
+                Delivery d = topicsGet.next(lastSeq);
+                lastSeq = d.getSeq();
 
-            out.writeObject(order);
-            out.flush();
+                out.writeObject(d.getEvent());
+                out.flush();
 
-            boolean ack= false;
+                boolean done = false;
 
-            while (!ack){
-                Object reply = in.readObject();
+                while (!done) {
+                    Object reply = in.readObject();
 
-                if( reply instanceof ConsumptionAck){
-                    ack=true;
-                }else{
-                    System.err.println("Rejeitado" + deviceId + "Atuador enviou um objeto inválido" + reply);
+                    if (reply instanceof ConsumptionAck) {
+                        d.getLatch().countdown();
+                        done = true;
+                    } else {
+                        System.err.println("Rejeitado" + deviceId + "Atuador enviou um objeto inválido" + reply);
+                    }
                 }
             }
+        }finally {
+            topicsGet.unsubscribe();
         }
     }
 }
