@@ -7,7 +7,7 @@ import iscot.client.gui.SensorControl;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 
-
+import java.io.IOException;
 import iscot.events.RegistrationEvent;
 import iscot.events.LightSensorEvent;
 
@@ -22,47 +22,47 @@ public class LightSensor {
      * @throws NumberFormatException
      * @throws InterruptedException
      */
-    public static void main(String[] args) throws NumberFormatException, InterruptedException {
-        if(args.length!=3) {
+    public static void main(String[] args) {
+        if (args.length != 3) {
             System.err.println("Invalid arguments!");
+            return;
         }
-        else {
 
-            Areas area = Areas.valueOf(args [2]);
-            final String deviceId = "LightSensor" + area.name();
+        String host = args[0];
+        int port = Integer.parseInt(args[1]);
+        Areas area = Areas.valueOf(args[2]);
 
-            // TODO connect to the server
+        try {
+            ServerConnection c = new ServerConnection(host, port, area, Type.SENSOR);
+            final String deviceId = c.getDeviceId();
+            System.out.println("[LightSensor] Registado com id " + deviceId);
 
-            // TODO register with the server
-
-            RegistrationEvent regEvent = new RegistrationEvent(area,Type.SENSOR);
-            System.out.println("A simular envio de registos:" +regEvent);
-
-
-            JFrame janela = new JFrame("Luz em "+area);
+            JFrame janela = new JFrame("Luz em " + area + " (" + deviceId + ")");
             janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-
             // Criar os componentes gráficos
-            JPanel painel=new JPanel();
+            JPanel painel = new JPanel();
             painel.setLayout(new BorderLayout());
-            SensorControl sensorControl= new SensorControl( "☀", "Luz - "+area, "lux",
+            SensorControl sensorControl = new SensorControl("☀", "Luz - " + area, "lux",
                     0, 100, 1, 50,
                     valor -> {
-                        // TODO handle change in sensor
-
-                        LightSensorEvent event= new LightSensorEvent(area,deviceId, valor);
-
-                        System.out.println("A transmitir evento: " + event);
+                        try {
+                            LightSensorEvent event = new LightSensorEvent(area, deviceId, valor);
+                            c.send(event);
+                            System.out.println("[LightSensor] Evento enviado: " + event);
+                        } catch (IOException e) {
+                            System.err.println("[LightSensor] Falha ao enviar evento: " + e.getMessage());
+                        }
                     });
-            painel.add(sensorControl,BorderLayout.CENTER);
+            painel.add(sensorControl, BorderLayout.CENTER);
             janela.setContentPane(painel);
             janela.setLocation(600, 400);
             janela.setMinimumSize(janela.getSize());
             janela.pack();
             janela.setVisible(true);
 
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("[LightSensor] Não foi possível ligar/registar ao servidor: " + e.getMessage());
         }
     }
-
 }
