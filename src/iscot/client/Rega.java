@@ -7,6 +7,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import iscot.client.gui.IrrigationIcon;
+import iscot.client.gui.ActionHistory;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.AreaIrrigationOrderEvent;
@@ -44,6 +45,8 @@ public class Rega {
             painel.setLayout(new BorderLayout());
             IrrigationIcon rega = new IrrigationIcon();
             painel.add(rega, BorderLayout.CENTER);
+            ActionHistory historico = new ActionHistory();
+            painel.add(historico, BorderLayout.SOUTH);
             janela.setContentPane(painel);
             janela.setLocation(600, 400);
             janela.setMinimumSize(janela.getSize());
@@ -58,6 +61,7 @@ public class Rega {
                     AreaIrrigationOrderEvent ordem = (AreaIrrigationOrderEvent) recebido;
                     rega.setAtivo(ordem.isTurnOn());
                     System.out.println("[Rega " + deviceId + "] Rega " + (ordem.isTurnOn() ? "ligada" : "desligada"));
+                    historico.registar(ordem.isTurnOn() ? "Rega ligada" : "Rega desligada");
                 }
                 // Outros tipos de ordem não são para este atuador: ignora, mas confirma na mesma
 

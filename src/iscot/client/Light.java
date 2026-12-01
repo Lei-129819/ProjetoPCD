@@ -7,6 +7,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import iscot.client.gui.LightIcon;
+import iscot.client.gui.ActionHistory;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.AreaLightingOrderEvent;
@@ -43,6 +44,8 @@ public class Light {
             painel.setLayout(new BorderLayout());
             LightIcon lampada = new LightIcon();
             painel.add(lampada, BorderLayout.CENTER);
+            ActionHistory historico = new ActionHistory();
+            painel.add(historico, BorderLayout.SOUTH);
             janela.setContentPane(painel);
             janela.setLocation(600, 400);
             janela.setMinimumSize(janela.getSize());
@@ -57,6 +60,7 @@ public class Light {
                     AreaLightingOrderEvent ordem = (AreaLightingOrderEvent) recebido;
                     lampada.setAtivo(ordem.isTurnOn());
                     System.out.println("[Light " + deviceId + "] Lâmpada " + (ordem.isTurnOn() ? "ligada" : "desligada"));
+                    historico.registar(ordem.isTurnOn() ? "Lâmpada ligada" : "Lâmpada desligada");
                 }
                 // Outros tipos de ordem não são para este atuador: ignora, mas confirma na mesma
 

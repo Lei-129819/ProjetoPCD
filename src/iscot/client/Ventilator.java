@@ -7,6 +7,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import iscot.client.gui.VentilatorIcon;
+import iscot.client.gui.ActionHistory;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.AreaVentilationOrderEvent;
@@ -43,6 +44,8 @@ public class Ventilator {
 			painel.setLayout(new BorderLayout());
 			VentilatorIcon ventilador = new VentilatorIcon();
 			painel.add(ventilador, BorderLayout.CENTER);
+			ActionHistory historico = new ActionHistory();
+			painel.add(historico, BorderLayout.SOUTH);
 			janela.setContentPane(painel);
 			janela.setLocation(600, 400);
 			janela.setMinimumSize(janela.getSize());
@@ -57,6 +60,7 @@ public class Ventilator {
 					AreaVentilationOrderEvent ordem = (AreaVentilationOrderEvent) recebido;
 					ventilador.setAtivo(ordem.isTurnOn());
 					System.out.println("[Ventilator " + deviceId + "] Ventilador " + (ordem.isTurnOn() ? "ligado" : "desligado"));
+					historico.registar(ordem.isTurnOn() ? "Ventilador ligado" : "Ventilador desligado");
 				}
 				// Outros tipos de ordem não são para este atuador: ignora, mas confirma na mesma
 

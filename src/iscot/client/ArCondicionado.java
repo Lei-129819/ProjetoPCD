@@ -7,6 +7,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import iscot.client.gui.ACIcon;
+import iscot.client.gui.ActionHistory;
 import iscot.enums.AirConditioningMode;
 import iscot.enums.Areas;
 import iscot.enums.Type;
@@ -46,6 +47,8 @@ public class ArCondicionado {
             painel.setLayout(new BorderLayout());
             ACIcon ac = new ACIcon();
             painel.add(ac, BorderLayout.CENTER);
+            ActionHistory historico = new ActionHistory();
+            painel.add(historico, BorderLayout.SOUTH);
             janela.setContentPane(painel);
             janela.setLocation(600, 400);
             janela.setMinimumSize(janela.getSize());
@@ -60,6 +63,7 @@ public class ArCondicionado {
                     AreaTemperatureOrderEvent ordem = (AreaTemperatureOrderEvent) recebido;
                     ac.setModo(ordem.getMode());
                     System.out.println("[ArCondicionado " + deviceId + "] Modo " + ordem.getMode());
+                    historico.registar(ordem.getMode() == AirConditioningMode.Desligado ? "AC desligado" : "AC em modo " + ordem.getMode());
 
                 } else if (recebido instanceof AreaVentilationOrderEvent) {
                     AreaVentilationOrderEvent ordem = (AreaVentilationOrderEvent) recebido;
@@ -73,9 +77,11 @@ public class ArCondicionado {
                     } else if (ordem.isTurnOn()) {
                         ac.setModo(AirConditioningMode.Ventilação);
                         System.out.println("[ArCondicionado " + deviceId + "] Modo Ventilação");
+                        historico.registar("AC em modo Ventilação");
                     } else if (atual == AirConditioningMode.Ventilação) {
                         ac.setModo(AirConditioningMode.Desligado);
                         System.out.println("[ArCondicionado " + deviceId + "] Ventilação desligada");
+                        historico.registar("AC desligado (fim da ventilação)");
                     }
                 }
                 // Outros tipos de ordem não são para este atuador: ignora, mas confirma na mesma
