@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Ventilator" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="iscot.client.Ventilator" />
+    <module name="ProjetoPCD_26_27_IscoT_GUI" />
+    <option name="PROGRAM_PARAMETERS" value="localhost 8080 Kitchen" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
