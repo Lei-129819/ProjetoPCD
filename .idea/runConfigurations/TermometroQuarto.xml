@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="TermometroQuarto" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="iscot.client.TemperatureSensor" />
+    <module name="ProjetoPCD_26_27_IscoT_GUI" />
+    <option name="PROGRAM_PARAMETERS" value="localhost 8080 BedRoom" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

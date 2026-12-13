@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="HumidadeCozinha" type="CompoundRunConfigurationType">
+    <toRun name="HumidityDecider" type="Application" />
+    <toRun name="HumiditySensor" type="Application" />
+    <toRun name="Ventilator" type="Application" />
+    <method v="2" />
+  </configuration>
+</component>

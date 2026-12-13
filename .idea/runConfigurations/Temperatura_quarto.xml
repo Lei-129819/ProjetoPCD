@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Temperatura quarto" type="CompoundRunConfigurationType">
+    <toRun name="AC Quarto" type="Application" />
+    <toRun name="DeciderTemperaturaQuarto" type="Application" />
+    <toRun name="TermometroQuarto" type="Application" />
+    <method v="2" />
+  </configuration>
+</component>
