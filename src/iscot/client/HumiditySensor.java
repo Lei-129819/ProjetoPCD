@@ -32,7 +32,7 @@ public class HumiditySensor {
 		try {
 			ServerConnection conn = new ServerConnection(host, port, area, Type.SENSOR);
 			String deviceId = conn.getDeviceId();
-			System.out.println("[HumiditySensor] Registado com id " + deviceId);
+			System.out.println("[HumiditySensor] Registado com ID " + deviceId);
 
 			JFrame janela = new JFrame("Humidade em " + area + " (" + deviceId + ")");
 			janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -46,9 +46,9 @@ public class HumiditySensor {
 						try {
 							HumiditySensorEvent event = new HumiditySensorEvent(area, deviceId, valor);
 							conn.send(event);
-							System.out.println("[HumiditySensor] Evento enviado: " + event);
+							System.out.println("[HumiditySensor " + deviceId + "] Evento enviado: " + event);
 						} catch (IOException e) {
-							System.err.println("[HumiditySensor] Falha ao enviar evento: " + e.getMessage());
+							System.err.println("[HumiditySensor " + deviceId + "] Falha ao enviar evento: " + e.getMessage());
 						}
 					});
 			painel.add(sensorControl, BorderLayout.CENTER);

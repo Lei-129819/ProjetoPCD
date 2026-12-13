@@ -9,6 +9,6 @@ public class GroundMoistureSensorEvent extends SensorEvent{
 
     @Override
     public String toString(){
-        return "[GroundMoistureEvent]" + super.toString() + "%";
+        return "[GroundMoistureSensorEvent] " + super.toString() + " %";
     }
 }

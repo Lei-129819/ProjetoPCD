@@ -17,6 +17,6 @@ public class AreaIrrigationOrderEvent extends HighLevelOrderEvent{
 
     @Override
     public String toString(){
-        return "[AreaIrrigationOrderEvent]" + super.toString() + "Ligar:" + turnOn;
+        return "[AreaIrrigationOrderEvent] " + super.toString() + " | Ligar: " + turnOn;
     }
 }

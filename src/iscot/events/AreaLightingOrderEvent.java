@@ -16,7 +16,7 @@ public class AreaLightingOrderEvent extends HighLevelOrderEvent {
 
     @Override
     public String toString(){
-        return "[AreaLightingOrderEvent]" + super.toString() + "Ligar: " + turnOn;
+        return "[AreaLightingOrderEvent] " + super.toString() + " | Ligar: " + turnOn;
     }
 
 }

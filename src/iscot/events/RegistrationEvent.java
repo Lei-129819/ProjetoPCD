@@ -19,6 +19,6 @@ public class RegistrationEvent extends Event implements Serializable {
 
     @Override
     public String toString(){
-        return "[RegistrationEvent]" + super.toString() + "Tipo" + deviceType;
+        return "[RegistrationEvent] " + super.toString() + " | Tipo: " + deviceType;
     }
 }

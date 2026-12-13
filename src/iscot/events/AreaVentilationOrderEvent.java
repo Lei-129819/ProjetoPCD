@@ -16,6 +16,6 @@ public class AreaVentilationOrderEvent extends HighLevelOrderEvent{
 
     @Override
     public String toString(){
-        return "[AreaVentilationOrderEvent]" + super.toString() + "Ligar:" + turnOn;
+        return "[AreaVentilationOrderEvent] " + super.toString() + " | Ligar: " + turnOn;
     }
 }

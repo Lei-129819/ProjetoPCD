@@ -32,7 +32,7 @@ public class LightSensor {
         try {
             ServerConnection conn = new ServerConnection(host, port, area, Type.SENSOR);
             String deviceId = conn.getDeviceId();
-            System.out.println("[LightSensor] Registado com id " + deviceId);
+            System.out.println("[LightSensor] Registado com ID " + deviceId);
 
             JFrame janela = new JFrame("Luz em " + area + " (" + deviceId + ")");
             janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -46,9 +46,9 @@ public class LightSensor {
                         try {
                             LightSensorEvent event = new LightSensorEvent(area, deviceId, valor);
                             conn.send(event);
-                            System.out.println("[LightSensor] Evento enviado: " + event);
+                            System.out.println("[LightSensor " + deviceId + "] Evento enviado: " + event);
                         } catch (IOException e) {
-                            System.err.println("[LightSensor] Falha ao enviar evento: " + e.getMessage());
+                            System.err.println("[LightSensor " + deviceId + "] Falha ao enviar evento: " + e.getMessage());
                         }
                     });
             painel.add(sensorControl, BorderLayout.CENTER);

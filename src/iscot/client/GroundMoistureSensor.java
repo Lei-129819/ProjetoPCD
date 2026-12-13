@@ -32,7 +32,7 @@ public class GroundMoistureSensor {
         try {
             ServerConnection conn = new ServerConnection(host, port, area, Type.SENSOR);
             String deviceId = conn.getDeviceId();
-            System.out.println("[GroundMoistureSensor] Registado com id " + deviceId);
+            System.out.println("[GroundMoistureSensor] Registado com ID " + deviceId);
 
             JFrame janela = new JFrame("Humidade no solo em " + area + " (" + deviceId + ")");
             janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -46,9 +46,9 @@ public class GroundMoistureSensor {
                         try {
                             GroundMoistureSensorEvent event = new GroundMoistureSensorEvent(area, deviceId, valor);
                             conn.send(event);
-                            System.out.println("[GroundMoistureSensor] Evento enviado: " + event);
+                            System.out.println("[GroundMoistureSensor " + deviceId + "] Evento enviado: " + event);
                         } catch (IOException e) {
-                            System.err.println("[GroundMoistureSensor] Falha ao enviar evento: " + e.getMessage());
+                            System.err.println("[GroundMoistureSensor " + deviceId + "] Falha ao enviar evento: " + e.getMessage());
                         }
                     });
             painel.add(sensorControl, BorderLayout.CENTER);

@@ -49,14 +49,14 @@ public abstract class Decider {
                     List<HighLevelOrderEvent> orders = decide((SensorEvent) received);
                     for (HighLevelOrderEvent order : orders) {
                         c.send(order);
-                        System.out.println("[" + nome + "] Ordem enviada:" + order);
+                        System.out.println("[" + nome + " " + deviceId + "] Ordem enviada: " + order);
                     }
                 }
 
                 c.send(new ConsumptionAck());
             }
         } catch (IOException | ClassNotFoundException e) {
-            System.err.println("[" + nome + "] Ligação terminada: " + e.getMessage());
+            System.err.println("[" + nome + "] Ligação ao servidor terminada: " + e.getMessage());
         }finally {
             if(c != null){
                 try {

@@ -34,7 +34,7 @@ public class Ventilator {
 		try {
 			ServerConnection conn = new ServerConnection(host, port, area, Type.ACTUATOR);
 			String deviceId = conn.getDeviceId();
-			System.out.println("[Ventilator] Registado com id " + deviceId);
+			System.out.println("[Ventilator] Registado com ID " + deviceId);
 
 			JFrame janela = new JFrame("Ventilador em " + area + " (" + deviceId + ")");
 			janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

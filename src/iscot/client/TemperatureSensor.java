@@ -32,7 +32,7 @@ public class TemperatureSensor {
         try {
             ServerConnection conn = new ServerConnection(host, port, area, Type.SENSOR);
             String deviceId = conn.getDeviceId();
-            System.out.println("[TemperatureSensor] Registado com id " + deviceId);
+            System.out.println("[TemperatureSensor] Registado com ID " + deviceId);
 
             JFrame janela = new JFrame("Temperatura em " + area + " (" + deviceId + ")");
             janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -46,9 +46,9 @@ public class TemperatureSensor {
                         try {
                             TemperatureSensorEvent event = new TemperatureSensorEvent(area, deviceId, valor);
                             conn.send(event);
-                            System.out.println("[TemperatureSensor] Evento enviado: " + event);
+                            System.out.println("[TemperatureSensor " + deviceId + "] Evento enviado: " + event);
                         } catch (IOException e) {
-                            System.err.println("[TemperatureSensor] Falha ao enviar evento: " + e.getMessage());
+                            System.err.println("[TemperatureSensor " + deviceId + "] Falha ao enviar evento: " + e.getMessage());
                         }
                     });
             painel.add(sensorControl, BorderLayout.CENTER);

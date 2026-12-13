@@ -37,7 +37,7 @@ public void run() {
             this.type = reg.getDeviceType();
 
             if (type==null || type== Type.DWC){
-                System.out.println("[Registo Recusado] Tipo inválido: "+ type);
+                System.err.println("[Servidor] Registo recusado: tipo inválido (" + type + ")");
                 out.writeObject(new RegistrationResponse(false, null));
                 out.flush();
                 return;
@@ -47,10 +47,10 @@ public void run() {
             out.writeObject(new RegistrationResponse(true,deviceId));
             out.flush();
 
-            System.out.println("[Registo Sucesso] Dispositivo registado: " + deviceId +
-                    " | Tipo: " + type + " | Área: " + area);
+            System.out.println("[Servidor] Dispositivo registado: " + deviceId + " | Tipo: " + type + " | Area: " + area);
+
         } else {
-            System.err.println("[Erro] O primeiro objeto recebido não foi um RegistrationEvent!");
+            System.err.println("[Servidor] Ligação recusada: o primeiro objeto não foi um RegistrationEvent");
             return;
         }
 
@@ -64,7 +64,7 @@ public void run() {
             default: break;
         }
     } catch (Exception e) {
-        System.out.println("[Servidor] Ligação encerrada com o dispositivo: " + (deviceId != null ? deviceId : socket.getRemoteSocketAddress()));
+        System.out.println("[Servidor] Ligação encerrada com " + (deviceId != null ? deviceId : socket.getRemoteSocketAddress()));
         }
     }
 
@@ -76,9 +76,9 @@ public void run() {
             if (received instanceof SensorEvent){
                 SensorEvent event = (SensorEvent) received;
                 topic.publish(event);
-                System.out.println("[Publicado em SENSOR" + area +"] " + event);
+                System.out.println("[Servidor] Publicado em SENSOR/" + area + ": " + event);
             }else{
-                System.err.println("[Rejeitado]" + deviceId + "enviou um evento inválido" + received);
+                System.err.println("[Servidor] Rejeitado: " + deviceId + " enviou um objeto inválido: " + received);
             }
         }
 
@@ -103,12 +103,12 @@ public void run() {
                     if (reply instanceof HighLevelOrderEvent) {
                         HighLevelOrderEvent order = (HighLevelOrderEvent) reply;
                         topicPublish.publish(order);
-                        System.out.println("[Publicado em HighLevel " + area + "] " + order);
+                        System.out.println("[Servidor] Publicado em HIGHLEVEL/" + area + ": " + order);
                     } else if (reply instanceof ConsumptionAck) {
                         d.getLatch().countdown();
                         done = true;
                     } else {
-                        System.err.println("Rejeitado" + deviceId + " decisor enviou um objeto inválido" + reply);
+                        System.err.println("[Servidor] Rejeitado: " + deviceId + " enviou um objeto inválido: " + reply);
                     }
                 }
             }
@@ -138,7 +138,7 @@ public void run() {
                         d.getLatch().countdown();
                         done = true;
                     } else {
-                        System.err.println("Rejeitado" + deviceId + "Atuador enviou um objeto inválido" + reply);
+                        System.err.println("[Servidor] Rejeitado: " + deviceId + " enviou um objeto inválido: " + reply);
                     }
                 }
             }

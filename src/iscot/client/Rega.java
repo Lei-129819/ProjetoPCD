@@ -35,7 +35,7 @@ public class Rega {
         try {
             ServerConnection conn = new ServerConnection(host, port, area, Type.ACTUATOR);
             String deviceId = conn.getDeviceId();
-            System.out.println("[Rega] Registado com id " + deviceId);
+            System.out.println("[Rega] Registado com ID " + deviceId);
 
             JFrame janela = new JFrame("Rega em " + area + " (" + deviceId + ")");
             janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

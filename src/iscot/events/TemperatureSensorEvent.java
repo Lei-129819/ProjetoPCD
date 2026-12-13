@@ -8,6 +8,6 @@ public class TemperatureSensorEvent extends SensorEvent{
 
     @Override
     public String toString(){
-        return "[TemperatureSensorEvent]" + super.toString() + "ºC";
+        return "[TemperatureSensorEvent] " + super.toString() + " ºC";
     }
 }

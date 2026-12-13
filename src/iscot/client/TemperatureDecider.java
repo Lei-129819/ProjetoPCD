@@ -36,7 +36,7 @@ public class TemperatureDecider extends Decider {
             novoModo = AirConditioningMode.Aquecimento;
         } else if (temperatura > LIMIAR_CALOR) {
             novoModo = AirConditioningMode.Frio;
-        } else if (temperatura >= CONFORTO_MIN && temperatura <= CONFORTO_MAX) {
+        } else if ((temperatura >= CONFORTO_MIN && modoAtual.equals(AirConditioningMode.Aquecimento)) || temperatura <= CONFORTO_MAX && modoAtual.equals(AirConditioningMode.Frio) ) {
             novoModo = AirConditioningMode.Desligado;
         }
 

@@ -34,7 +34,7 @@ public class Light {
         try {
             ServerConnection conn = new ServerConnection(host, port, area, Type.ACTUATOR);
             String deviceId = conn.getDeviceId();
-            System.out.println("[Light] Registado com id " + deviceId);
+            System.out.println("[Light] Registado com ID " + deviceId);
 
             JFrame janela = new JFrame("Lâmpada em " + area + " (" + deviceId + ")");
             janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

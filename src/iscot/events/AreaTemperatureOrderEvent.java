@@ -16,6 +16,6 @@ public class AreaTemperatureOrderEvent extends HighLevelOrderEvent{
 
     @Override
     public String toString(){
-        return "[AreaTemperatureOrderEvent]" + super.toString() + "Ligar:" + mode;
+        return "[AreaTemperatureOrderEvent] " + super.toString() + " | Modo: " + mode;
     }
 }

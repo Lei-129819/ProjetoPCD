@@ -17,6 +17,6 @@ public class SensorEvent extends Event implements Serializable {
 
     @Override
     public String toString() {
-        return super.toString() + " | Valor lido: " + reading;
+        return super.toString() + " | Valor: " + reading;
     }
 }

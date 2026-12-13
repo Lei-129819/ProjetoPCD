@@ -37,7 +37,7 @@ public class ArCondicionado {
         try {
             ServerConnection conn = new ServerConnection(host, port, area, Type.ACTUATOR);
             String deviceId = conn.getDeviceId();
-            System.out.println("[ArCondicionado] Registado com id " + deviceId);
+            System.out.println("[ArCondicionado] Registado com ID " + deviceId);
 
             JFrame janela = new JFrame("AC em " + area + " (" + deviceId + ")");
             janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -55,7 +55,6 @@ public class ArCondicionado {
             janela.pack();
             janela.setVisible(true);
 
-            // Ciclo de receção: o servidor envia um evento e espera pelo ack antes do próximo
             while (true) {
                 Object recebido = conn.receive();
 
@@ -84,7 +83,6 @@ public class ArCondicionado {
                         historico.registar("AC desligado (fim da ventilação)");
                     }
                 }
-                // Outros tipos de ordem não são para este atuador: ignora, mas confirma na mesma
 
                 conn.send(new ConsumptionAck());
             }
